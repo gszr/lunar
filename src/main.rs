@@ -980,6 +980,38 @@ mod tests {
     }
 
     #[test]
+    fn stats_show_context_window_before_usage() {
+        let mut app = configured_app();
+        app.config.as_mut().unwrap().window = Some(272_000);
+
+        assert_eq!(stats_line(&app), "ctx —/272k");
+    }
+
+    #[test]
+    fn stats_show_context_count_without_window() {
+        let mut app = configured_app();
+        app.last_prompt = 42_000;
+
+        for window in [None, Some(0)] {
+            app.config.as_mut().unwrap().window = window;
+            assert_eq!(stats_line(&app), "ctx 42k");
+        }
+        app.config = None;
+        assert_eq!(stats_line(&app), "ctx 42k");
+    }
+
+    #[test]
+    fn stats_omit_context_when_count_and_window_are_unknown() {
+        let mut app = configured_app();
+
+        for window in [None, Some(0)] {
+            app.config.as_mut().unwrap().window = window;
+            assert_eq!(stats_line(&app), "");
+        }
+        assert_eq!(stats_line(&test_app()), "");
+    }
+
+    #[test]
     fn stats_omit_unreported_cache_components() {
         let mut app = configured_app();
         app.usage = Usage {

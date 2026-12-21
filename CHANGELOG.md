@@ -6,6 +6,8 @@ All notable changes to **Lunar** are documented in this file.
 
 ### 🚀 Added
 
+- The stats bar shows the model’s context window before the first usage report (`ctx —/272k`) and the latest reported prompt count even when the window is unknown (`ctx 42k`). When both are known, it shows the count, window, and percentage as before.
+
 - Successful request previews now clear the editor. The preview and clipboard contain only the curl command, without a shebang, comments, or introductory text. Failed exports retain your draft.
 
 - `/request full copy` and `/request slim copy` now work like `/request copy`: copy the latest preview exactly, without regenerating it or changing the armed mode.

@@ -894,16 +894,25 @@ pub(crate) fn stats_line(app: &App) -> String {
     if app.usage.output > 0 {
         parts.push(format!("↓{}", format_tokens(app.usage.output)));
     }
-    if let Some(window) = app.config.as_ref().and_then(Config::context_window)
-        && window > 0
-        && app.last_prompt > 0
-    {
-        let pct = (f64::from(app.last_prompt) / f64::from(window)) * 100.0;
-        parts.push(format!(
-            "ctx {}/{} ({pct:.1}%)",
-            format_tokens(app.last_prompt),
-            format_tokens(window)
-        ));
+    let window = app
+        .config
+        .as_ref()
+        .and_then(Config::context_window)
+        .filter(|window| *window > 0);
+    match window {
+        Some(window) if app.last_prompt > 0 => {
+            let pct = (f64::from(app.last_prompt) / f64::from(window)) * 100.0;
+            parts.push(format!(
+                "ctx {}/{} ({pct:.1}%)",
+                format_tokens(app.last_prompt),
+                format_tokens(window)
+            ));
+        }
+        Some(window) => parts.push(format!("ctx —/{}", format_tokens(window))),
+        None if app.last_prompt > 0 => {
+            parts.push(format!("ctx {}", format_tokens(app.last_prompt)));
+        }
+        None => {}
     }
     parts.join(" ")
 }
