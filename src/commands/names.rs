@@ -18,6 +18,7 @@ pub const NEW: &str = "/new";
 pub const QUIT: &str = "/quit";
 pub const Q: &str = "/q";
 pub const THINKING: &str = "/thinking";
+pub const WINDOW: &str = "/window";
 pub const RESUME: &str = "/resume";
 pub const MISSION: &str = "/mission";
 

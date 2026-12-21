@@ -116,6 +116,7 @@ pub(super) fn loaded(guest: &Guest) -> Result<Loaded, String> {
     }
     Ok(Loaded {
         config,
+        default_window: guest.defaults.as_ref().and_then(|defaults| defaults.window),
         models,
         stack: crate::stack::render(&guest.stack),
         notice,

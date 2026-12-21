@@ -10,6 +10,7 @@ use self::guest::Guest;
 
 pub(crate) struct Loaded {
     pub config: Option<Config>,
+    pub default_window: Option<u32>,
     pub models: Vec<ModelChoice>,
     pub stack: String,
     pub notice: Option<String>,
@@ -84,6 +85,7 @@ fn parse_path(path: &Path, module_root: &Path, base: &Path) -> Result<Option<Gue
 fn empty() -> Loaded {
     Loaded {
         config: None,
+        default_window: None,
         models: Vec::new(),
         stack: String::new(),
         notice: None,

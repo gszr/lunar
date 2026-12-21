@@ -404,6 +404,54 @@ fn no_defaults_has_catalog_but_cannot_send() {
 }
 
 #[test]
+fn window_override_follows_the_mission_and_reset_uses_lua_defaults() {
+    use crate::commands::{dispatch, mission::load_mission};
+    let home = scratch();
+    let _env = isolate(&[
+        ("LUNAR_HOME", home.to_str().unwrap()),
+        ("XAI_API_KEY", "key"),
+    ]);
+    let path = write_init(
+        &home,
+        &SAMPLE.replace("defaults = {", "defaults = { window = 256000,"),
+    );
+    let mut app = crate::app::App::new(load_path(&path).unwrap());
+    dispatch(&mut app, "/window");
+    assert_eq!(
+        app.notice.as_deref(),
+        Some("context window: 256000 (model: 500000)")
+    );
+    dispatch(&mut app, "/window 1m");
+    assert_eq!(app.context_window(), Some(1_000_000));
+    assert!(app.mission.is_none());
+    crate::turn::persist_value(&mut app, &crate::mission::user_line("hello"));
+    let path = app.mission.as_ref().unwrap().path.clone();
+    dispatch(&mut app, "/new");
+    assert_eq!(app.context_window(), Some(256_000));
+    load_mission(&mut app, &path);
+    assert_eq!(app.context_window(), Some(1_000_000));
+    dispatch(&mut app, "/window reset");
+    load_mission(&mut app, &path);
+    assert_eq!(app.context_window(), Some(256_000));
+    dispatch(&mut app, "/window 123456");
+    assert_eq!(app.context_window(), Some(123_456));
+    let model = app.models[1].clone();
+    crate::commands::model::select_model(&mut app, model, true);
+    assert_eq!(app.context_window(), Some(256_000));
+    load_mission(&mut app, &path);
+    assert_eq!(app.context_window(), Some(256_000));
+}
+
+#[test]
+fn invalid_default_window_is_a_config_error() {
+    for value in ["0", "-1", "1.5", "4294967296", "'128k'"] {
+        let src = SAMPLE.replace("defaults = {", &format!("defaults = {{ window = {value},"));
+        let error = load_path(&write_init(&scratch(), &src)).err().unwrap();
+        assert!(error.contains("defaults.window"), "{error}");
+    }
+}
+
+#[test]
 fn defaults_resolve_from_lua() {
     let _e = isolate(&[("XAI_API_KEY", "lua-key")]);
     let path = write_init(&scratch(), SAMPLE);

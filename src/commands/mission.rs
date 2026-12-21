@@ -13,6 +13,7 @@ pub(crate) fn new_mission(app: &mut App) {
     app.compaction = None;
     app.compacting = None;
     app.thinking_override = None;
+    app.window_override = None;
     app.config = app.startup_config.clone();
     if let Some(config) = &mut app.config
         && let Err(err) = super::format::override_config(app.format_override, config)
@@ -117,6 +118,9 @@ pub(crate) fn load_mission(app: &mut App, path: &std::path::Path) {
                 app.notice = Some(format!(
                     "saved model {provider} / {id} is no longer configured; using startup default"
                 ));
+                app.window_override = None;
+            } else {
+                app.window_override = loaded.window;
             }
             if let Some(level) = loaded.thinking {
                 match app.config.as_mut() {

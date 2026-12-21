@@ -5,7 +5,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{self, TryRecvError};
 
 use crate::app::{App, Btw, Message, Role};
-use crate::protocol::{self, Config, StreamEvent, ToolCall, ToolResult};
+use crate::protocol::{self, StreamEvent, ToolCall, ToolResult};
 use crate::transcript::jump_to_tail;
 use crate::{mission, prompt, tools};
 
@@ -510,6 +510,13 @@ pub(crate) fn persist_value(app: &mut App, value: &serde_json::Value) {
             app.notice = Some(format!("mission: {err}"));
             return;
         }
+        if created
+            && let Some(window) = app.window_override
+            && let Err(err) = mission::append(m, &mission::window_line(Some(window)))
+        {
+            app.notice = Some(format!("mission: {err}"));
+            return;
+        }
         if let Err(err) = mission::append(m, value) {
             app.notice = Some(format!("mission: {err}"));
         }
@@ -540,8 +547,7 @@ pub(crate) fn send_prompt(app: &mut App, line: String) {
         app.notice = Some("no model configured".into());
         return;
     }
-    if let Some(window) = app.config.as_ref().and_then(Config::context_window)
-        && window > 0
+    if let Some(window) = app.context_window()
         && app.last_prompt >= window
     {
         app.notice = Some("context window full".into());

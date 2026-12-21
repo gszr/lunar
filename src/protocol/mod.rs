@@ -52,7 +52,7 @@ pub struct Config {
 
 impl Config {
     pub fn context_window(&self) -> Option<u32> {
-        self.window
+        self.window.filter(|window| *window > 0)
     }
 
     pub fn provider(&self) -> &str {
