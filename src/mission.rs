@@ -140,6 +140,7 @@ pub struct Loaded {
     pub messages: Vec<Message>,
     pub model: Option<(String, String)>,
     pub thinking: Option<String>,
+    pub window: Option<u32>,
     pub usage: Usage,
     pub last_prompt: u32,
     pub compaction: Option<(String, usize)>,
@@ -271,6 +272,7 @@ pub fn load(path: &Path) -> io::Result<Loaded> {
     let mut messages = Vec::new();
     let mut model = None;
     let mut thinking = None;
+    let mut window = None;
     let mut usage = Usage::default();
     let mut last_prompt = 0;
     let mut compaction = None;
@@ -303,7 +305,14 @@ pub fn load(path: &Path) -> io::Result<Loaded> {
                     value.get("id").and_then(Value::as_str),
                 ) {
                     model = Some((provider.to_string(), id.to_string()));
+                    window = None;
                 }
+            }
+            Some("window") => {
+                window = value["tokens"]
+                    .as_u64()
+                    .and_then(|n| u32::try_from(n).ok())
+                    .filter(|n| *n > 0);
             }
             Some("thinking") => {
                 if let Some(level) = value.get("level").and_then(Value::as_str) {
@@ -401,6 +410,7 @@ pub fn load(path: &Path) -> io::Result<Loaded> {
         messages,
         model,
         thinking,
+        window,
         usage,
         last_prompt,
         compaction,
@@ -413,6 +423,10 @@ pub fn model_line(provider: &str, id: &str) -> Value {
 
 pub fn thinking_line(level: &str) -> Value {
     json!({ "type": "thinking", "level": level })
+}
+
+pub fn window_line(tokens: Option<u32>) -> Value {
+    json!({ "type": "window", "tokens": tokens })
 }
 
 pub fn usage_line(usage: Usage) -> Value {
@@ -533,7 +547,8 @@ fn read_meta(path: &Path) -> io::Result<Meta> {
                     .map(str::to_string);
             }
             Some(
-                "user" | "assistant" | "tool" | "btw_user" | "btw_assistant" | "model" | "thinking",
+                "user" | "assistant" | "tool" | "btw_user" | "btw_assistant" | "model" | "thinking"
+                | "window",
             ) => break,
             _ => {}
         }

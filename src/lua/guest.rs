@@ -20,6 +20,7 @@ pub(super) struct RawDefaults {
     pub(super) subscription: Option<String>,
     pub(super) model: String,
     pub(super) thinking: Option<String>,
+    pub(super) window: Option<u32>,
 }
 
 #[derive(Clone)]
@@ -95,6 +96,16 @@ pub(super) fn parse(
             },
             subscription: optional_string(&defaults, "subscription")?,
             model: required_string(&defaults, "model")?,
+            window: match defaults.get::<Value>("window") {
+                Ok(Value::Nil) => None,
+                value => Some(
+                    value
+                        .ok()
+                        .and_then(opt_u32)
+                        .filter(|n| *n > 0)
+                        .ok_or("defaults.window must be a positive integer")?,
+                ),
+            },
             thinking: optional_string(&defaults, "thinking")
                 .map_err(|err| format!("defaults: {err}"))?,
         }),

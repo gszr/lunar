@@ -78,6 +78,10 @@ pub const COMMANDS: &[Command] = &[
         description: "set the model's reasoning effort",
     },
     Command {
+        name: WINDOW,
+        description: "show or set the local context window: /window 128k|1m|reset",
+    },
+    Command {
         name: REQUEST,
         description: "Show next prompt as curl; /request full includes context; slim omits tools; copy copies latest preview (includes credentials)",
     },

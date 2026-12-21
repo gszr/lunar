@@ -6,6 +6,8 @@ All notable changes to **Lunar** are documented in this file.
 
 ### 🚀 Added
 
+- Use `/window` to see the current and original context windows, `/window 128k` or `/window 1m` to change the local limit for this mission, and `/window reset` to clear it. Set `defaults.window` in Lua for a persistent default, including subscription models. This changes the footer and when Lunar stops accepting prompts, not the provider’s capacity.
+
 - The stats bar shows the model’s context window before the first usage report (`ctx —/272k`) and the latest reported prompt count even when the window is unknown (`ctx 42k`). When both are known, it shows the count, window, and percentage as before.
 
 - Successful request previews now clear the editor. The preview and clipboard contain only the curl command, without a shebang, comments, or introductory text. Failed exports retain your draft.

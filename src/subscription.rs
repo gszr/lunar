@@ -40,6 +40,7 @@ pub(crate) fn refresh(app: &mut App) {
     }) {
         app.config = None;
         app.thinking_override = None;
+        app.window_override = None;
         crate::limits::refresh(app);
     }
     for (profile, account) in &profiles {

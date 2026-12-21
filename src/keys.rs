@@ -165,6 +165,7 @@ mod tests {
         };
         let mut app = crate::app::App::new(crate::lua::Loaded {
             config: Some(config.clone()),
+            default_window: None,
             models: vec![crate::lua::ModelChoice {
                 provider: "test".into(),
                 alias: None,

@@ -145,6 +145,8 @@ mod tests {
             startup_config: None,
             format_override: None,
             thinking_override: None,
+            default_window: None,
+            window_override: None,
             models: Vec::new(),
             subscription: Default::default(),
             discovery: Default::default(),
@@ -977,6 +979,23 @@ mod tests {
             stats_line(&app),
             "↑2.1M (U30k R2.0M W100k) ↓8.5k ctx 150k/1.0M (15.0%)"
         );
+    }
+
+    #[test]
+    fn window_controls_both_stats_and_the_full_context_check() {
+        let mut app = configured_app();
+        app.config.as_mut().unwrap().window = Some(272_000);
+        commands::dispatch(&mut app, "/window 128k");
+        assert_eq!(stats_line(&app), "ctx —/128k");
+        for invalid in ["0", "-1", "1.5k", "5000m", "42k extra"] {
+            commands::dispatch(&mut app, &format!("/window {invalid}"));
+            assert_eq!(app.context_window(), Some(128_000));
+        }
+        app.last_prompt = 128_000;
+        crate::turn::send_prompt(&mut app, "not sent".into());
+        assert_eq!(app.notice.as_deref(), Some("context window full"));
+        commands::dispatch(&mut app, "/window reset");
+        assert_eq!(app.context_window(), Some(272_000));
     }
 
     #[test]

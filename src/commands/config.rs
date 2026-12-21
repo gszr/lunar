@@ -31,6 +31,15 @@ pub(crate) fn reload_config(app: &mut App) {
         config = None;
         app.notice = Some(err);
     }
+    if app
+        .config
+        .as_ref()
+        .zip(config.as_ref())
+        .is_none_or(|(old, new)| old.provider != new.provider || old.model != new.model)
+    {
+        app.window_override = None;
+    }
+    app.default_window = loaded.default_window;
     app.config = config;
     app.startup_config = loaded.config;
     app.models = loaded.models;

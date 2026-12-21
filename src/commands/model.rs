@@ -44,6 +44,7 @@ pub(crate) fn apply(app: &mut App, raw: &str) {
         app.notice = Some("no model configured; choose a provider with /model first".into());
         return;
     };
+    app.window_override = None;
     config.model = id.into();
     let provider = config.provider.clone();
     let thinking = config.thinking.clone();
@@ -79,6 +80,7 @@ pub(crate) fn select_model(app: &mut App, item: lua::ModelChoice, persist: bool)
         return;
     }
     app.thinking_override = None;
+    app.window_override = None;
     let default_thinking = config.thinking.clone();
     app.limits = None;
     app.limits_rx = None;

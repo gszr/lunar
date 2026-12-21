@@ -23,6 +23,8 @@ pub(crate) struct App {
     pub(crate) startup_config: Option<Config>,
     pub(crate) format_override: Option<Api>,
     pub(crate) thinking_override: Option<String>,
+    pub(crate) default_window: Option<u32>,
+    pub(crate) window_override: Option<u32>,
     pub(crate) models: Vec<lua::ModelChoice>,
     pub(crate) subscription: crate::subscription::Subscription,
     pub(crate) discovery: crate::provider_catalog::Discovery,
@@ -159,6 +161,13 @@ pub(crate) enum Role {
 }
 
 impl App {
+    pub(crate) fn context_window(&self) -> Option<u32> {
+        let config = self.config.as_ref()?;
+        self.window_override
+            .or(self.default_window)
+            .or(config.context_window())
+    }
+
     pub(crate) fn new(loaded: crate::lua::Loaded) -> Self {
         let startup_config = loaded.config.clone();
         Self {
@@ -174,6 +183,8 @@ impl App {
             startup_config,
             format_override: None,
             thinking_override: None,
+            default_window: loaded.default_window,
+            window_override: None,
             models: loaded.models,
             subscription: Default::default(),
             discovery: loaded.discovery,

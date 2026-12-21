@@ -10,6 +10,7 @@ pub(crate) mod mission;
 pub(crate) mod model;
 mod names;
 pub(crate) mod thinking;
+mod window;
 
 pub(crate) use compact::finish_compaction;
 pub use completion::*;
@@ -97,6 +98,8 @@ pub(crate) fn dispatch(app: &mut App, line: &str) -> bool {
         cmd if let Some(raw) = arguments(cmd, FORMAT) => format::apply(app, raw),
         THINKING => thinking::open_thinking(app),
         cmd if let Some(raw) = arguments(cmd, THINKING) => thinking::apply(app, raw),
+        WINDOW => window::run(app, None),
+        cmd if let Some(raw) = arguments(cmd, WINDOW) => window::run(app, Some(raw)),
         MISSION => mission::show_mission(app),
         BTW => app.notice = Some(format!("usage: {BTW} <prompt>")),
         cmd if let Some(prompt) = arguments(cmd, BTW) => crate::turn::send_btw(app, prompt),

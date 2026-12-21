@@ -10,7 +10,6 @@ use ratatui::text::{Line, Span};
 use ratatui::widgets::{Block, Borders, Paragraph};
 
 use crate::app::{App, Message, Mode, Role};
-use crate::protocol::Config;
 use crate::{commands, files, lua, mission, splash, transcript};
 
 pub(crate) const EDITOR_MAX_LINES: u16 = 8;
@@ -894,12 +893,7 @@ pub(crate) fn stats_line(app: &App) -> String {
     if app.usage.output > 0 {
         parts.push(format!("↓{}", format_tokens(app.usage.output)));
     }
-    let window = app
-        .config
-        .as_ref()
-        .and_then(Config::context_window)
-        .filter(|window| *window > 0);
-    match window {
+    match app.context_window() {
         Some(window) if app.last_prompt > 0 => {
             let pct = (f64::from(app.last_prompt) / f64::from(window)) * 100.0;
             parts.push(format!(
